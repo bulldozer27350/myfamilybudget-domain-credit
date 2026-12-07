@@ -1,6 +1,6 @@
 {
   "repo": "Crédit",
-  "last_tag": "v0.0.1",
+  "last_tag": "v0.0.2",
   "suggestion": "minor",
   "source": "japicmp",
   "commit_based_guess": "patch",
@@ -17,18 +17,5 @@
       "verdict": "minor"
     }
   ],
-  "commits_since_last_tag": [
-    "fix(ci): accorder les droits d'ecriture au job build pour le push sur main",
-    "fix(ci): committer CHANGELOG.md et version-suggestion.json des leur premiere generation",
-    "ci: calcule et publie la suggestion de version a chaque merge sur main (REL-050)",
-    "build: active le rapport XML japicmp necessaire a la suggestion (REL-050)",
-    "build: ajoute le script de suggestion de version (REL-050)",
-    "ci: genere et publie CHANGELOG.md a chaque release (REL-040)",
-    "build: ajoute la configuration git-cliff (REL-040)",
-    "ci: active japicmp (comparaison API binaire a la derniere version publiee, REL-030)",
-    "ci: valide les messages de commit sur les pull requests (REL-020)",
-    "docs: documente la convention Conventional Commits (REL-020)",
-    "Factoriser le numéro de version du dépôt",
-    "Silo Crédit : SRS/IRS et bump 0.0.2-SNAPSHOT"
-  ]
+  "commits_since_last_tag": []
 }
