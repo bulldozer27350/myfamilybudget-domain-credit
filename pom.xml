@@ -23,7 +23,9 @@
             version de ce dépôt et de ses deux modules (credit-api, credit-core) ; le pom racine et les pom
             enfants référencent `${revision}` plutôt qu'un littéral. flatten-maven-plugin (ci-dessous, dans
             <build>/<plugins>) résout `${revision}` dans le pom publié (GitHub Packages) sans jamais modifier
-            le pom.xml source (flattenMode=resolveCiFriendliesOnly, updatePomFile=false).
+            le pom.xml source en apparence, mais le reactor a besoin de la reecriture reelle pour que
+            le parent declare par les modules enfants (`${revision}` dans <parent><version>) soit lui
+            aussi resolu avant publication (flattenMode=resolveCiFriendliesOnly, updatePomFile=true).
         -->
         <revision>0.0.3-SNAPSHOT</revision>
 
@@ -126,7 +128,9 @@
         </pluginManagement>
 
         <!-- REL-010 : résout `${revision}` dans le pom publié sur GitHub Packages, sans toucher au pom.xml
-             source (updatePomFile=false). Déclaré ici (plugins actifs, pas pluginManagement) pour être
+             source, et ecrit tout de meme la version resolue dans le pom.xml avant deploy pour que le
+             parent reference par les modules enfants soit egalement resolu (updatePomFile=true). Declare
+             ici (plugins actifs, pas pluginManagement) pour etre
              hérité et exécuté automatiquement par credit-api et credit-core. -->
         <plugins>
             <plugin>
@@ -135,7 +139,7 @@
                 <version>${flatten-maven-plugin.version}</version>
                 <configuration>
                     <flattenMode>resolveCiFriendliesOnly</flattenMode>
-                    <updatePomFile>false</updatePomFile>
+                    <updatePomFile>true</updatePomFile>
                 </configuration>
                 <executions>
                     <execution>
