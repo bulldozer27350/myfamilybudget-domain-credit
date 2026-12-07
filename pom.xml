@@ -27,7 +27,7 @@
             le parent declare par les modules enfants (`${revision}` dans <parent><version>) soit lui
             aussi resolu avant publication (flattenMode=resolveCiFriendliesOnly, updatePomFile=true).
         -->
-        <revision>0.0.3-SNAPSHOT</revision>
+        <revision>0.0.3</revision>
 
         <java.version>21</java.version>
         <maven.compiler.release>21</maven.compiler.release>
