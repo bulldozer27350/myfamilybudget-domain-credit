@@ -18,6 +18,7 @@ import com.moe.myfamilybudget.domain.credit.model.LoansMutatedEvent;
 import com.moe.myfamilybudget.domain.credit.port.LoanReader;
 import com.moe.myfamilybudget.domain.credit.port.LoanSnapshotWriter;
 import com.moe.myfamilybudget.domain.credit.port.LoanWriter;
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceContext;
 
 /**
  * Adaptateur JPA du silo Credit (SILO-214, lot B) : implemente {@link LoanReader}, {@link LoanWriter} et
@@ -53,7 +54,8 @@ public class JpaLoanStore implements LoanReader, LoanWriter, LoanSnapshotWriter 
 
     @Override
     public List<LoanModel> getLoans() {
-        return CreditLoanEntityMapper.toModels(creditLoanRepository.findAllByOrderByPositionAsc());
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return CreditLoanEntityMapper.toModels(creditLoanRepository.findAllByWorkspaceIdOrderByPositionAsc(workspaceId));
     }
 
     @Override
@@ -140,7 +142,8 @@ public class JpaLoanStore implements LoanReader, LoanWriter, LoanSnapshotWriter 
      * API : il n'est pas copie dans la table (avertissement journalise).
      */
     private void rewrite(List<LoanModel> loans) {
-        creditLoanRepository.deleteAll();
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        creditLoanRepository.deleteAllByWorkspaceId(workspaceId);
         creditLoanRepository.flush();
         if (loans.isEmpty()) {
             return;
@@ -152,7 +155,11 @@ public class JpaLoanStore implements LoanReader, LoanWriter, LoanSnapshotWriter 
             LOG.warn("{} pret(s) sans identifiant ignore(s) lors de l'ecriture de la table Credit",
                     loans.size() - identified.size());
         }
-        creditLoanRepository.saveAll(CreditLoanEntityMapper.toEntities(identified));
+        List<CreditLoanEntity> entities = CreditLoanEntityMapper.toEntities(identified);
+        for (CreditLoanEntity entity : entities) {
+            entity.setWorkspaceId(workspaceId);
+        }
+        creditLoanRepository.saveAll(entities);
     }
 
     private void publishMutated(String mutationKind) {

@@ -2,6 +2,9 @@ package com.moe.myfamilybudget.domain.credit.core.persistence;
 
 import java.time.Instant;
 import java.util.Optional;
+import java.util.UUID;
+
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceContext;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,7 +34,8 @@ public class JpaLoanAdviceSettingsStore implements LoanAdviceSettingsStore {
 
     @Override
     public Optional<LoanAdviceParameters> load() {
-        return repository.findById(SETTINGS_ID).flatMap(entity -> {
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return repository.findByWorkspaceId(workspaceId).flatMap(entity -> {
             try {
                 return Optional.of(LoanAdviceSettingsCodec.fromJson(entity.getPayloadJson(), objectMapper));
             } catch (IllegalStateException e) {
@@ -43,7 +47,10 @@ public class JpaLoanAdviceSettingsStore implements LoanAdviceSettingsStore {
 
     @Override
     public void save(LoanAdviceParameters parameters) {
-        repository.save(new LoanAdviceSettingsEntity(
-                SETTINGS_ID, LoanAdviceSettingsCodec.toJson(parameters, objectMapper), Instant.now()));
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        LoanAdviceSettingsEntity entity = new LoanAdviceSettingsEntity(
+                workspaceId.toString(), LoanAdviceSettingsCodec.toJson(parameters, objectMapper), Instant.now());
+        entity.setWorkspaceId(workspaceId);
+        repository.save(entity);
     }
 }
