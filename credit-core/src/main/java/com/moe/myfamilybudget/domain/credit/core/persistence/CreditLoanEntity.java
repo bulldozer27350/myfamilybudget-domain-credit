@@ -2,6 +2,7 @@ package com.moe.myfamilybudget.domain.credit.core.persistence;
 
 import java.math.BigDecimal;
 
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceScopedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -20,7 +21,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "credit_loan")
-public class CreditLoanEntity {
+public class CreditLoanEntity extends WorkspaceScopedEntity {
 
     @Id
     @Column(name = "id", length = 64, nullable = false)

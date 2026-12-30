@@ -5,10 +5,12 @@ import java.time.Instant;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceScopedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 /**
  * Hypothèses de l'analyse des prêts modifiées par l'utilisateur, stockées en JSON (une ligne).
@@ -16,8 +18,11 @@ import jakarta.persistence.Table;
  * voir le Javadoc de {@code BankImportDocumentEntity} (module {@code bank-pointage-core}) pour pourquoi.
  */
 @Entity
-@Table(name = "loan_advice_settings")
-public class LoanAdviceSettingsEntity {
+@Table(
+        name = "loan_advice_settings",
+        uniqueConstraints = @UniqueConstraint(name = "uq_loan_advice_settings_workspace", columnNames = {"workspace_id"})
+)
+public class LoanAdviceSettingsEntity extends WorkspaceScopedEntity {
 
     @Id
     @Column(name = "id", length = 64)

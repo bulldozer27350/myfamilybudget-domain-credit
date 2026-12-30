@@ -1,6 +1,7 @@
 package com.moe.myfamilybudget.domain.credit.core.persistence;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -13,4 +14,8 @@ import org.springframework.stereotype.Repository;
 public interface CreditLoanRepository extends JpaRepository<CreditLoanEntity, String> {
 
     List<CreditLoanEntity> findAllByOrderByPositionAsc();
+
+    List<CreditLoanEntity> findAllByWorkspaceIdOrderByPositionAsc(UUID workspaceId);
+
+    void deleteAllByWorkspaceId(UUID workspaceId);
 }

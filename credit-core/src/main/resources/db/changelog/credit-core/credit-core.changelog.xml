@@ -45,4 +45,48 @@
         </createTable>
     </changeSet>
 
+    <!--
+        EPIC-08 (DATA-001 à DATA-004) : isolation par Workspace et RLS PostgreSQL.
+    -->
+    <changeSet id="credit-core-3-workspace-columns" author="epic-08">
+        <addColumn tableName="credit_loan">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="loan_advice_settings">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addUniqueConstraint
+                tableName="loan_advice_settings"
+                columnNames="workspace_id"
+                constraintName="uq_loan_advice_settings_workspace"/>
+    </changeSet>
+
+    <changeSet id="credit-core-4-workspace-rls-pg" author="epic-08" dbms="postgresql">
+        <sql>
+            ALTER TABLE credit_loan ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE credit_loan FORCE ROW LEVEL SECURITY;
+            CREATE POLICY credit_loan_workspace_isolation ON credit_loan
+                USING (workspace_id = current_setting('app.workspace_id', true)::uuid)
+                WITH CHECK (workspace_id = current_setting('app.workspace_id', true)::uuid);
+
+            ALTER TABLE loan_advice_settings ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE loan_advice_settings FORCE ROW LEVEL SECURITY;
+            CREATE POLICY loan_advice_settings_workspace_isolation ON loan_advice_settings
+                USING (workspace_id = current_setting('app.workspace_id', true)::uuid)
+                WITH CHECK (workspace_id = current_setting('app.workspace_id', true)::uuid);
+        </sql>
+        <rollback>
+            DROP POLICY IF EXISTS loan_advice_settings_workspace_isolation ON loan_advice_settings;
+            ALTER TABLE loan_advice_settings NO FORCE ROW LEVEL SECURITY;
+            ALTER TABLE loan_advice_settings DISABLE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS credit_loan_workspace_isolation ON credit_loan;
+            ALTER TABLE credit_loan NO FORCE ROW LEVEL SECURITY;
+            ALTER TABLE credit_loan DISABLE ROW LEVEL SECURITY;
+        </rollback>
+    </changeSet>
+
 </databaseChangeLog>
