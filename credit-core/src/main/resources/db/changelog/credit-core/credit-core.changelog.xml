@@ -50,12 +50,12 @@
     -->
     <changeSet id="credit-core-3-workspace-columns" author="epic-08">
         <addColumn tableName="credit_loan">
-            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+            <column name="workspace_id" type="UUID" defaultValueComputed="CAST('00000000-0000-0000-0000-000000000001' AS UUID)">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
         <addColumn tableName="loan_advice_settings">
-            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+            <column name="workspace_id" type="UUID" defaultValueComputed="CAST('00000000-0000-0000-0000-000000000001' AS UUID)">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
